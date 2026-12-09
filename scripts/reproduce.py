@@ -96,6 +96,21 @@ def main() -> None:
             "best_qlike": str(t["qlike"].idxmin()), "best_mse": str(t["mse"].idxmin()),
             "target_mean_annual_vol": float(np.sqrt(y.mean() * 252)),
         }
+        # post hoc: the linear models fitted in logs instead of levels (see README, Post hoc section)
+        lp = study.log_walk_forward(df, h, cfg)
+        assert lp.index.equals(p.index)
+        ql = {m: study.qlike(y, p[m].to_numpy()) for m in ("HAR", "GJR-GARCH", "VIX", "HAR-X")}
+        logs = {}
+        for name in study.LOG_SPECS:
+            f = lp[name].to_numpy()
+            q, se = study.qlike(y, f), (y - f) ** 2
+            vs_har, vs_gjr = study.dm_test(q, ql["HAR"], h), study.dm_test(q, ql["GJR-GARCH"], h)
+            mse_har = study.dm_test(se, (y - p["HAR"].to_numpy()) ** 2, h)
+            logs[name] = {"qlike_vs_har": float(q.mean() - ql["HAR"].mean()), "t_vs_har": vs_har["t"],
+                          "p_vs_har": vs_har["p_two_sided"], "t_vs_gjr": vs_gjr["t"], "p_vs_gjr": vs_gjr["p_two_sided"],
+                          "mse_vs_har": float(se.mean() / ((y - p["HAR"].to_numpy()) ** 2).mean() - 1),
+                          "t_mse_vs_har": mse_har["t"]}
+        payload["horizons"][str(h)]["log_specs"] = logs
         print(f"h={h}\n{t.round(4).to_string()}")
     (out / "metrics.json").write_text(json.dumps(rounded(payload), indent=2) + "\n")
     figure(tables, out / "figures")

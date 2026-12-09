@@ -100,3 +100,18 @@ def test_shar_features_split_yesterday_by_sign():
     f = study.features(df)
     assert np.allclose(f["neg"] + f["pos"], f["rv_d"])
     assert (f.loc[df["r"] > 0, "neg"] == 0).all() and (f.loc[df["r"] < 0, "pos"] == 0).all()
+
+
+def test_log_fit_is_positive_and_unbiased_in_levels():
+    """Log OLS with Duan smearing: forecasts stay positive and average to the target level."""
+    import numpy as np
+    import pandas as pd
+
+    from src.study import log_fit_predict
+
+    rng = np.random.default_rng(0)
+    x = pd.DataFrame({"a": np.exp(rng.normal(-9, 1, 5000))})
+    y = (x["a"] ** 0.8 * np.exp(rng.normal(0, 0.7, 5000))).to_numpy()
+    f = log_fit_predict(x, y, x)
+    assert (f > 0).all()
+    assert abs(f.mean() / y.mean() - 1) < 0.05

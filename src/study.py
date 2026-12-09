@@ -166,6 +166,42 @@ def walk_forward(df: pd.DataFrame, h: int, cfg: Config) -> pd.DataFrame:
     return pd.concat(out)
 
 
+LOG_SPECS = {"log HAR": HAR, "log VIX": ["vix2"], "log HAR-VIX": [*HAR, "vix2"]}
+LOG_EPS = 1e-10  # a zero return has a squared return of 0; daily variance is of order 1e-4
+
+
+def log_fit_predict(Xtr: pd.DataFrame, ytr: np.ndarray, Xte: pd.DataFrame) -> np.ndarray:
+    """OLS of log target on log features, back-transformed with Duan's smearing estimate.
+
+    Post hoc. Fitted in logs a forecast is always positive, so no floor is needed, and the
+    fit is not dominated by a few crisis days as a regression in levels is.
+    """
+    lx = lambda a: np.log(a.to_numpy() + LOG_EPS)  # noqa: E731
+    ly = np.log(ytr + LOG_EPS)
+    m = LinearRegression().fit(lx(Xtr), ly)
+    smear = float(np.mean(np.exp(ly - m.predict(lx(Xtr)))))
+    return np.exp(m.predict(lx(Xte))) * smear
+
+
+def log_walk_forward(df: pd.DataFrame, h: int, cfg: Config) -> pd.DataFrame:
+    """The linear models of LOG_SPECS, on exactly the train and test days of walk_forward."""
+    X, y, idx = features(df), target(df, h), df.index
+    out = []
+    for year in range(cfg.first_year, idx.year.max() + 1):
+        test = (idx.year == year) & X.notna().all(axis=1).to_numpy() & y.notna().to_numpy()
+        if not test.any():
+            continue
+        first_test = int(np.argmax(idx.year == year))
+        train = np.zeros(len(idx), dtype=bool)
+        train[: max(first_test - h, 0)] = True
+        train &= X.notna().all(axis=1).to_numpy() & y.notna().to_numpy()
+        p = pd.DataFrame(index=idx[test])
+        for name, cols in LOG_SPECS.items():
+            p[name] = log_fit_predict(X.loc[train, cols], y[train].to_numpy(), X.loc[test, cols])
+        out.append(p)
+    return pd.concat(out)
+
+
 def newey_west_t(d: np.ndarray, lags: int) -> float:
     n = len(d)
     e = d - d.mean()
