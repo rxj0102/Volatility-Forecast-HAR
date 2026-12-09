@@ -65,8 +65,52 @@ def headline(m: dict) -> str:
         f"days (t = {five['SHAR']['dm_t_qlike']:.1f} and {hs['22']['models']['SHAR']['dm_t_qlike']:.1f}) but "
         f"closes less than a third of the gap to GJR-GARCH at 5 days, which still beats it at 1 and 5 days "
         f"(t = {hs['1']['shar_vs_gjr_qlike']['t']:.1f} and {hs['5']['shar_vs_gjr_qlike']['t']:.1f}, positive "
-        f"favours GJR-GARCH)."
+        f"favours GJR-GARCH). {log_sentence(hs)}"
     )
+
+
+def log_sentence(hs: dict) -> str:
+    """One generated sentence on the post hoc log specifications; refuses to render if they changed."""
+    lv1, lv5 = hs["1"]["log_specs"]["log VIX"], hs["5"]["log_specs"]["log VIX"]
+    ok = (lv1["t_vs_har"] < -1.96 and lv5["t_vs_har"] < -1.96
+          and not (sig(lv1["p_vs_gjr"]) or sig(lv5["p_vs_gjr"])))
+    if not ok:
+        raise SystemExit("log specification results changed; rewrite log_sentence() in scripts/render_readme.py")
+    return (
+        f"A check added later qualifies the verdict on the VIX regression: fitted in logs instead of levels, "
+        f"VIX alone beats HAR at 1 and 5 days (t = {lv1['t_vs_har']:.1f} and {lv5['t_vs_har']:.1f}) and is "
+        f"not distinguishable from GJR-GARCH (t = {lv1['t_vs_gjr']:.1f} and {lv5['t_vs_gjr']:.1f}), so its poor "
+        f"showing in the tables comes from the levels specification."
+    )
+
+
+def log_specs(m: dict) -> str:
+    hs = m["horizons"]
+    lines = [
+        "Added after the results above, so outside the pre-specified comparison. The linear models are fitted "
+        "in levels, and on calm days a regression in levels can forecast a variance at or below zero, which the "
+        "floor then catches (last column of the tables). Fitting the same regressions in logs, with Duan's "
+        "smearing correction back to variance, keeps every forecast positive. QLIKE relative to HAR, "
+        "Diebold-Mariano t against HAR and against GJR-GARCH (negative favours the log model):",
+        "",
+        "| Model | Horizon | QLIKE vs HAR | t vs HAR | t vs GJR-GARCH | Same model in levels, QLIKE vs HAR |",
+        "|---|---|---|---|---|---|",
+    ]
+    level = {"log HAR": "HAR", "log VIX": "VIX", "log HAR-VIX": None}
+    for name in ("log HAR", "log VIX", "log HAR-VIX"):
+        for h in ("1", "5", "22"):
+            r = hs[h]["log_specs"][name]
+            lv = level[name]
+            lvl = "0 (benchmark)" if lv == "HAR" else (f"{hs[h]['models'][lv]['qlike_vs_har']:+.3f}" if lv else "n/a")
+            lines.append(f"| {name} | {h} day | {r['qlike_vs_har']:+.3f} | {r['t_vs_har']:+.1f} | "
+                         f"{r['t_vs_gjr']:+.1f} | {lvl} |")
+    lines += [
+        "",
+        "Log HAR-VIX is HAR plus VIX without the negative-return term, which is zero on every up day and so has no useful log. The tree "
+        "models are unaffected by a log transform of their inputs; their target was not transformed, which "
+        "remains untested.",
+    ]
+    return "\n".join(lines)
 
 
 def results(m: dict) -> str:
@@ -114,7 +158,7 @@ def main() -> None:
     m = json.loads((ROOT / "results" / "metrics.json").read_text())
     readme = ROOT / "README.md"
     text = readme.read_text()
-    new = fill(fill(text, "headline", headline(m)), "results", results(m))
+    new = fill(fill(fill(text, "headline", headline(m)), "results", results(m)), "logspecs", log_specs(m))
     if "--check" in sys.argv:
         if new != text:
             print("README is out of date; run python scripts/render_readme.py")

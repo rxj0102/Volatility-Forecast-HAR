@@ -36,7 +36,7 @@
           "mse": 2.0538e-07,
           "r2": 0.226057,
           "dm_t_qlike": -3.34029,
-          "dm_p_qlike": 0.000836924,
+          "dm_p_qlike": 0.000836911,
           "dm_t_mse": -1.22147,
           "dm_p_mse": 0.221908,
           "qlike_vs_har": -0.0177867
@@ -188,7 +188,7 @@
         "2020": {
           "No change": 3.3677,
           "EWMA": 0.114775,
-          "GARCH": -0.0283783,
+          "GARCH": -0.0283782,
           "GJR-GARCH": 0.0559443,
           "VIX": 0.00210959,
           "SHAR": 0.0571394,
@@ -232,7 +232,36 @@
       },
       "best_qlike": "Random forest",
       "best_mse": "GJR-GARCH",
-      "target_mean_annual_vol": 0.19551
+      "target_mean_annual_vol": 0.19551,
+      "log_specs": {
+        "log HAR": {
+          "qlike_vs_har": 0.00736105,
+          "t_vs_har": 1.19943,
+          "p_vs_har": 0.23036,
+          "t_vs_gjr": 7.07894,
+          "p_vs_gjr": 1.45262e-12,
+          "mse_vs_har": 0.0139952,
+          "t_mse_vs_har": 0.580105
+        },
+        "log VIX": {
+          "qlike_vs_har": -0.071983,
+          "t_vs_har": -6.23187,
+          "p_vs_har": 4.60914e-10,
+          "t_vs_gjr": -1.29717,
+          "p_vs_gjr": 0.194574,
+          "mse_vs_har": -0.0722203,
+          "t_mse_vs_har": -2.87296
+        },
+        "log HAR-VIX": {
+          "qlike_vs_har": -0.067225,
+          "t_vs_har": -5.76714,
+          "p_vs_har": 8.06288e-09,
+          "t_vs_gjr": -0.893054,
+          "p_vs_gjr": 0.371828,
+          "mse_vs_har": -0.0779241,
+          "t_mse_vs_har": -2.79118
+        }
+      }
     },
     "5": {
       "n_forecasts": 6721,
@@ -264,17 +293,17 @@
           "mse": 7.47077e-08,
           "r2": 0.400627,
           "dm_t_qlike": -1.42426,
-          "dm_p_qlike": 0.154371,
-          "dm_t_mse": -0.0780187,
+          "dm_p_qlike": 0.15437,
+          "dm_t_mse": -0.0780186,
           "dm_p_mse": 0.937813,
-          "qlike_vs_har": -0.00630426
+          "qlike_vs_har": -0.00630427
         },
         "GJR-GARCH": {
           "qlike": -8.2298,
           "mse": 6.74839e-08,
           "r2": 0.458583,
           "dm_t_qlike": -4.73306,
-          "dm_p_qlike": 2.21163e-06,
+          "dm_p_qlike": 2.21162e-06,
           "dm_t_mse": -1.94134,
           "dm_p_mse": 0.0522176,
           "qlike_vs_har": -0.0356703
@@ -460,7 +489,36 @@
       },
       "best_qlike": "GJR-GARCH",
       "best_mse": "HAR-X",
-      "target_mean_annual_vol": 0.195413
+      "target_mean_annual_vol": 0.195413,
+      "log_specs": {
+        "log HAR": {
+          "qlike_vs_har": 0.015296,
+          "t_vs_har": 2.46905,
+          "p_vs_har": 0.0135471,
+          "t_vs_gjr": 5.76938,
+          "p_vs_gjr": 7.95614e-09,
+          "mse_vs_har": 0.0535448,
+          "t_mse_vs_har": 0.870899
+        },
+        "log VIX": {
+          "qlike_vs_har": -0.0428444,
+          "t_vs_har": -3.82374,
+          "p_vs_har": 0.000131442,
+          "t_vs_gjr": -0.548176,
+          "p_vs_gjr": 0.583571,
+          "mse_vs_har": -0.0531872,
+          "t_mse_vs_har": -1.26124
+        },
+        "log HAR-VIX": {
+          "qlike_vs_har": -0.046575,
+          "t_vs_har": -4.93142,
+          "p_vs_har": 8.16352e-07,
+          "t_vs_gjr": -0.963316,
+          "p_vs_gjr": 0.335389,
+          "mse_vs_har": -0.0940933,
+          "t_mse_vs_har": -2.64783
+        }
+      }
     },
     "22": {
       "n_forecasts": 6704,
@@ -492,10 +550,10 @@
           "mse": 5.8158e-08,
           "r2": 0.278594,
           "dm_t_qlike": -1.21259,
-          "dm_p_qlike": 0.225287,
+          "dm_p_qlike": 0.225286,
           "dm_t_mse": 0.111928,
           "dm_p_mse": 0.91088,
-          "qlike_vs_har": -0.00954855
+          "qlike_vs_har": -0.00954857
         },
         "GJR-GARCH": {
           "qlike": -8.06797,
@@ -657,7 +715,7 @@
         "2021-2026": {
           "No change": 0.0990733,
           "EWMA": 0.0479588,
-          "GARCH": -0.00638538,
+          "GARCH": -0.00638539,
           "GJR-GARCH": -0.0181949,
           "VIX": -0.0137006,
           "SHAR": -0.00287661,
@@ -688,7 +746,36 @@
       },
       "best_qlike": "GJR-GARCH",
       "best_mse": "VIX",
-      "target_mean_annual_vol": 0.19542
+      "target_mean_annual_vol": 0.19542,
+      "log_specs": {
+        "log HAR": {
+          "qlike_vs_har": 0.00586994,
+          "t_vs_har": 0.696857,
+          "p_vs_har": 0.485892,
+          "t_vs_gjr": 2.15704,
+          "p_vs_gjr": 0.0310022,
+          "mse_vs_har": -0.0372133,
+          "t_mse_vs_har": -0.49905
+        },
+        "log VIX": {
+          "qlike_vs_har": 0.00528366,
+          "t_vs_har": 0.262286,
+          "p_vs_har": 0.793101,
+          "t_vs_gjr": 1.2354,
+          "p_vs_gjr": 0.216682,
+          "mse_vs_har": -0.0706593,
+          "t_mse_vs_har": -0.769741
+        },
+        "log HAR-VIX": {
+          "qlike_vs_har": -0.00616671,
+          "t_vs_har": -0.370161,
+          "p_vs_har": 0.711262,
+          "t_vs_gjr": 0.803397,
+          "p_vs_gjr": 0.421745,
+          "mse_vs_har": -0.10158,
+          "t_mse_vs_har": -1.27846
+        }
+      }
     }
   }
 }
